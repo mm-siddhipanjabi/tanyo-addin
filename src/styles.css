@@ -1,0 +1,18 @@
+:root {
+  --tanyo-yellow: #ffc800;
+  --tanyo-black: #1a1a1a;
+  --tanyo-gray: #666;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--tanyo-black);
+  background: #fff;
+}
