@@ -1,0 +1,159 @@
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 10px 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--tanyo-black);
+  border-radius: 16px;
+  padding: 18px 20px;
+  color: #fff;
+}
+
+.login-brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.login-brand-logo {
+  height: 40px;
+}
+
+.login-title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.login-field {
+  margin-bottom: 10px;
+}
+
+.login-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.login-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff;
+  color: var(--tanyo-black);
+}
+
+.login-input:focus {
+  outline: 2px solid var(--tanyo-yellow);
+}
+
+.login-password-wrapper {
+  position: relative;
+}
+
+.login-password-wrapper .login-input {
+  padding-right: 40px;
+}
+
+.login-password-wrapper .login-input::-ms-reveal,
+.login-password-wrapper .login-input::-ms-clear {
+  display: none;
+}
+
+.login-password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--tanyo-gray);
+  display: flex;
+  cursor: pointer;
+}
+
+.login-captcha-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.login-captcha-box {
+  flex: 1;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f4f4f4;
+  user-select: none;
+}
+
+.login-captcha-image {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.login-captcha-loading {
+  font-size: 12px;
+  color: var(--tanyo-gray);
+}
+
+.login-captcha-refresh {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--tanyo-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.login-field-error {
+  color: #ff8a8a;
+  font-size: 11px;
+  margin: 4px 0 0;
+}
+
+.login-error {
+  color: #ff8a8a;
+  font-size: 12px;
+  text-align: center;
+  margin: 0 0 8px;
+}
+
+.login-submit {
+  width: 100%;
+  height: 40px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 8px;
+  background: var(--tanyo-yellow);
+  color: var(--tanyo-black);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

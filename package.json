@@ -5,6 +5,7 @@
   "scripts": {
     "ng": "ng",
     "dev-server": "node scripts/serve.js",
+    "server": "node server/server.js",
     "build": "ng build",
     "build:prod": "ng build --configuration=production",
     "start": "office-addin-debugging start manifest.xml",

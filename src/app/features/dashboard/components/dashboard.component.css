@@ -1,0 +1,70 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px;
+}
+
+.dashboard-tenant {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-logout-button {
+  margin-left: auto;
+  padding: 6px 14px;
+  border: 1px solid var(--tanyo-gray);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tanyo-black);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard-logout-button:hover {
+  background: var(--tanyo-black);
+  color: #fff;
+}
+
+.dashboard-tenant-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.dashboard-welcome {
+  font-size: 14px;
+  color: var(--tanyo-black);
+}
+
+.dashboard-inquiry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dashboard-inquiry-line {
+  margin: 0;
+  font-size: 13px;
+  color: var(--tanyo-gray);
+}
+
+.dashboard-inquiry-button {
+  margin-top: 10px;
+  align-self: flex-start;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: var(--tanyo-yellow);
+  color: var(--tanyo-black);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard-inquiry-button:hover {
+  opacity: 0.9;
+}
