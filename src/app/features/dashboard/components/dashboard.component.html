@@ -1,0 +1,21 @@
+<section class="dashboard">
+  <div class="dashboard-tenant">
+    @if (session.tenantLogo) {
+      <img [src]="session.tenantLogo" alt="Tenant logo" class="dashboard-tenant-logo" />
+    }
+    <p class="dashboard-welcome">
+      Welcome, {{ session.fullName || session.username }}
+      @if (session.tenantName) {
+        &middot; {{ session.tenantName }}
+      }
+    </p>
+    <button type="button" class="dashboard-logout-button" (click)="onLogout()">Logout</button>
+  </div>
+
+  <div class="dashboard-inquiry">
+    <p class="dashboard-inquiry-line">Need to place a new customer order?</p>
+    <p class="dashboard-inquiry-line">Create an inquiry directly from Excel and send the order straight to Tanyo CRM.</p>
+
+    <button type="button" class="dashboard-inquiry-button" (click)="onCreateInquiry()">Create Inquiries</button>
+  </div>
+</section>
