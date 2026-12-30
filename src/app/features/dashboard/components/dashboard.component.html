@@ -2,20 +2,95 @@
   <div class="dashboard-tenant">
     @if (session.tenantLogo) {
       <img [src]="session.tenantLogo" alt="Tenant logo" class="dashboard-tenant-logo" />
+    } @else {
+      <div class="dashboard-tenant-logo dashboard-tenant-logo--fallback">
+        {{ (session.tenantName || session.username || '?').charAt(0).toUpperCase() }}
+      </div>
     }
-    <p class="dashboard-welcome">
-      Welcome, {{ session.fullName || session.username }}
+    <div class="dashboard-tenant-info">
+      <p class="dashboard-greeting">Welcome back</p>
+      <p class="dashboard-welcome">{{ session.fullName || session.username }}</p>
       @if (session.tenantName) {
-        &middot; {{ session.tenantName }}
+        <p class="dashboard-tenant-name">{{ session.tenantName }}</p>
       }
-    </p>
-    <button type="button" class="dashboard-logout-button" (click)="onLogout()">Logout</button>
+    </div>
+    <button type="button" class="dashboard-logout-button" (click)="onLogout()" title="Logout" aria-label="Logout">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15 17L20 12M20 12L15 7M20 12H9M12 3H6C4.89543 3 4 3.89543 4 5V19C4 20.1046 4.89543 21 6 21H12"
+          stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
   </div>
 
+  @if (activeColumn === 'category' && activeCategoryRow !== null) {
+    <div class="category-picker">
+      @if (isLoadingCategories) {
+        <p class="category-picker-status">Loading categories…</p>
+      } @else if (categoryLoadError) {
+        <p class="category-picker-status category-picker-status--error">{{ categoryLoadError }}</p>
+      } @else {
+        <select
+          class="category-picker-select"
+          [id]="'category-select-' + activeCategoryRow"
+          (change)="onCategorySelected(activeCategoryRow, $any($event.target).value)"
+        >
+          <option value="" disabled selected>Select a category</option>
+          @for (option of categoryOptions; track option.value) {
+            <option [value]="option.value">{{ option.text }}</option>
+          }
+        </select>
+      }
+    </div>
+  }
+
+  @if (activeColumn === 'modelNumber') {
+    <div class="model-picker">
+      @if (!selectedCategoryForActiveRow) {
+        <p class="category-picker-status category-picker-status--error">
+          Select a category for this row before picking a model number.
+        </p>
+      } @else {
+      <label class="category-picker-label" [for]="'model-search-' + activeCategoryRow">Model Number</label>
+      <div class="model-picker-combobox">
+        <input
+          type="text"
+          class="model-picker-input"
+          [id]="'model-search-' + activeCategoryRow"
+          placeholder="Search model number…"
+          autocomplete="off"
+          [value]="modelSearchTerm"
+          (input)="onModelSearchTermChange($any($event.target).value)"
+          (focus)="onModelSearchFocus()"
+          (blur)="onModelSearchBlur()"
+        />
+
+        @if (isModelDropdownOpen) {
+          @if (modelNumberOptions.length > 0) {
+            <ul class="model-picker-options">
+              @for (model of modelNumberOptions; track model) {
+                <li>
+                  <button type="button" class="model-picker-option" (click)="onModelNumberSelected(model)">{{ model }}</button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="model-picker-options model-picker-options--empty">No matching model numbers.</p>
+          }
+        }
+      </div>
+      }
+    </div>
+  }
+
   <div class="dashboard-inquiry">
-    <p class="dashboard-inquiry-line">Need to place a new customer order?</p>
+    <p class="dashboard-inquiry-title">Need to place a new customer order?</p>
     <p class="dashboard-inquiry-line">Create an inquiry directly from Excel and send the order straight to Tanyo CRM.</p>
 
-    <button type="button" class="dashboard-inquiry-button" (click)="onCreateInquiry()">Create Inquiries</button>
+    <button type="button" class="dashboard-inquiry-button" (click)="onCreateInquiry()">
+      Create Inquiries
+      <svg class="dashboard-inquiry-button-arrow" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
   </div>
 </section>

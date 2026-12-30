@@ -70,10 +70,11 @@ export class LoginComponent implements OnInit {
       .login({ identifier, password, captcha })
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe((result) => {
-        if (result.success && result.sessionId && result.expiresAt) {
+        if (result.success && result.sessionId && result.expiresAt && result.loginUserToken) {
           this.loginSuccess.emit({
             sessionId: result.sessionId,
             expiresAt: result.expiresAt,
+            loginUserToken: result.loginUserToken,
             username: result.username,
             tenantId: result.tenantId,
             tenantName: result.tenantName,

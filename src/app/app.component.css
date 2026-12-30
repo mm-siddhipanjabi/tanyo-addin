@@ -1,16 +1,17 @@
 .tanyo-header {
   background: var(--tanyo-black);
-  padding: 10px 16px;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .tanyo-logo {
-  height: 32px;
+  height: 30px;
 }
 
 .tanyo-main {
-  padding: 16px;
+  padding: 0;
 }
 
 .tanyo-title {

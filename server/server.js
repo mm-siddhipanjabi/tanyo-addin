@@ -154,6 +154,39 @@ function tanyoRequest({ path: reqPath, method = 'GET', headers = {}, body = null
   });
 }
 
+// Fetches an arbitrary image URL server-side and returns its raw bytes.
+// Restricted to Tanyo's own domains over https — this must not become an
+// open proxy for any URL a caller supplies. Product images are served from
+// Azure Blob Storage (e.g. tanyocrm.blob.core.windows.net), not tanyo.in.
+const ALLOWED_IMAGE_HOST_SUFFIXES = ['.tanyo.in', '.blob.core.windows.net'];
+
+function isAllowedImageHost(url) {
+  if (url.protocol !== 'https:') return false;
+  const hostname = url.hostname.toLowerCase();
+  return ALLOWED_IMAGE_HOST_SUFFIXES.some((suffix) => hostname === suffix.slice(1) || hostname.endsWith(suffix));
+}
+
+function fetchImageBytes(url) {
+  return new Promise((resolve, reject) => {
+    const req = httpsLib.get(url, { headers: { 'User-Agent': TANYO_USER_AGENT } }, (res) => {
+      const chunks = [];
+      res.on('data', (chunk) => chunks.push(chunk));
+      res.on('end', () => {
+        resolve({
+          statusCode: res.statusCode || 0,
+          contentType: res.headers['content-type'] || 'application/octet-stream',
+          bodyBuffer: Buffer.concat(chunks),
+        });
+      });
+    });
+
+    req.setTimeout(UPSTREAM_TIMEOUT_MS, () => {
+      req.destroy(new Error('Image request timed out.'));
+    });
+    req.on('error', reject);
+  });
+}
+
 // Reads the claims out of a JWT's payload without verifying its signature.
 // We only use this to read info Tanyo already put there (expiry, tenant,
 // user name); actual authorization against Tanyo always goes through the
@@ -331,7 +364,7 @@ async function loginToTanyoServer(session, { username, password, captchaCode }) 
         }
       : {};
 
-    return { statusCode: 200, body: { success: true, username, expiresAt: session.expiresAt, ...tenant } };
+    return { statusCode: 200, body: { success: true, username, expiresAt: session.expiresAt, loginUserToken, ...tenant }};
   }
 
   const html = res.bodyBuffer.toString('utf8');
@@ -415,6 +448,36 @@ function handleRequest(req, res) {
       sessions.delete(sessionId);
     }
     sendJson(res, 200, { success: true });
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/api/images/proxy') {
+    const targetUrlRaw = fullUrl.searchParams.get('url');
+    let targetUrl;
+    try {
+      targetUrl = targetUrlRaw ? new URL(targetUrlRaw) : null;
+    } catch (err) {
+      targetUrl = null;
+    }
+
+    if (!targetUrl || !isAllowedImageHost(targetUrl)) {
+      sendJson(res, 400, { success: false, message: 'Missing or disallowed url parameter.' });
+      return;
+    }
+
+    fetchImageBytes(targetUrl.toString())
+      .then((result) => {
+        if (result.statusCode !== 200) {
+          sendJson(res, 502, { success: false, message: `Image host returned status ${result.statusCode}.` });
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': result.contentType });
+        res.end(result.bodyBuffer);
+      })
+      .catch((err) => {
+        console.error('Image proxy error:', err);
+        sendJson(res, 502, { success: false, message: err.message || 'Could not fetch the image.' });
+      });
     return;
   }
 

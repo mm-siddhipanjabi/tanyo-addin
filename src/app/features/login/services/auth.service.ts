@@ -8,6 +8,7 @@ interface LoginApiResponse {
   success: boolean;
   username?: string;
   expiresAt?: number;
+  loginUserToken?: string;
   tenantId?: string;
   tenantName?: string;
   tenantLogo?: string;
@@ -43,6 +44,7 @@ export class AuthService {
           sessionId,
           username: response.username,
           expiresAt: response.expiresAt,
+          loginUserToken: response.loginUserToken,
           tenantId: response.tenantId,
           tenantName: response.tenantName,
           tenantLogo: response.tenantLogo,

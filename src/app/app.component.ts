@@ -3,6 +3,9 @@ import { LoginComponent } from './features/login/components/login.component';
 import { StoredSession } from './features/login/models/login.model';
 import { DashboardComponent } from './features/dashboard/components/dashboard.component';
 import { AuthService } from './features/login/services/auth.service';
+import { CatalogService } from './core/services/catalog.service';
+import { TenantImageService } from './core/services/tenant-image.service';
+import { writeQuotationHeader } from './core/excel-header';
 
 const SESSION_STORAGE_KEY = 'tanyo_addin_session';
 
@@ -17,16 +20,25 @@ export class AppComponent implements OnInit {
   isAuthenticated = false;
   session: StoredSession | null = null;
 
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly catalogService: CatalogService,
+    private readonly tenantImageService: TenantImageService,
+  ) {}
 
   ngOnInit(): void {
     const stored = this.readStoredSession();
     if (stored && stored.expiresAt > Date.now()) {
-      console.log('Restoring session from localStorage, expires at:', new Date(stored.expiresAt).toISOString());
       this.isAuthenticated = true;
       this.session = stored;
+
+      // The catalog is cached in localStorage and survives a reload; the
+      // tenant's image config is in-memory only (see TenantImageService),
+      // so a restored session needs its own fetch to resolve images again.
+      this.tenantImageService.fetchAndCacheConfig(stored.loginUserToken).subscribe();
+
+      writeQuotationHeader().catch((err) => console.error('Failed to write quotation header:', err));
     } else if (stored) {
-      console.log('Stored session has expired, clearing it.');
       localStorage.removeItem(SESSION_STORAGE_KEY);
     }
   }
@@ -35,17 +47,24 @@ export class AppComponent implements OnInit {
     this.isAuthenticated = true;
     this.session = session;
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+
+    // Fire-and-forget: a failed/slow catalog or image-config fetch must
+    // never block login.
+    this.catalogService.fetchAndCache(session.loginUserToken).subscribe();
+    this.tenantImageService.fetchAndCacheConfig(session.loginUserToken).subscribe();
+
+    writeQuotationHeader().catch((err) => console.error('Failed to write quotation header:', err));
   }
 
-  onCreateInquiry(): void {
-    console.log('Create Inquiries clicked.');
-  }
+  onCreateInquiry(): void {}
 
   onLogout(): void {
     const sessionId = this.session?.sessionId;
     this.isAuthenticated = false;
     this.session = null;
     localStorage.removeItem(SESSION_STORAGE_KEY);
+    this.catalogService.clear();
+    this.tenantImageService.clear();
 
     if (sessionId) {
       this.authService.logout(sessionId).subscribe();
