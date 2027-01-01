@@ -47,9 +47,33 @@ export class CatalogService {
     return (this.products ?? []).filter((product) => String(product.categoryId) === categoryId);
   }
 
+  // The Category cell only ever holds the category's display text (see
+  // CategoryCellWatcherService.applyCategoryToCell), so listing a row's model
+  // numbers purely off the sheet must match on name instead of id.
+  getByCategoryName(categoryName: string): ProductCatalog[] {
+    return (this.products ?? []).filter((product) => product.categoryName === categoryName);
+  }
+
+  // The category itself always exists (it's picked from the category
+  // dropdown); only the model number can be new. Used to fill in categoryId
+  // for a row whose model number has no catalog match, by reading it off any
+  // other product already in that same category.
+  getCategoryIdByName(categoryName: string): number | undefined {
+    return this.products?.find((product) => product.categoryName === categoryName)?.categoryId;
+  }
+
   findByCategoryAndModel(categoryId: string, modelNo: string): ProductCatalog[] {
     return (this.products ?? []).filter(
       (product) => String(product.categoryId) === categoryId && product.modelNo === modelNo,
+    );
+  }
+
+  // The Category cell only ever holds the category's display text (see
+  // CategoryCellWatcherService.applyCategoryToCell), not its id, so a reader
+  // working purely off sheet cells must match on name instead.
+  findByCategoryNameAndModel(categoryName: string, modelNo: string): ProductCatalog[] {
+    return (this.products ?? []).filter(
+      (product) => product.categoryName === categoryName && product.modelNo === modelNo,
     );
   }
 

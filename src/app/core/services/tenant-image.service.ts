@@ -38,7 +38,7 @@ export class TenantImageService {
     this.imageAccessToken = null;
   }
 
-  private resolveImageUrl(filename: string | null | undefined): string | null {
+  resolveImageUrl(filename: string | null | undefined): string | null {
     if (!filename || !this.imageBaseUrl) return null;
     return `${this.imageBaseUrl}${filename}${this.imageAccessToken ?? ''}`;
   }

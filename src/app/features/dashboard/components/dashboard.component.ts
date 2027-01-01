@@ -11,6 +11,8 @@ import {
   CategoryCellWatcherService,
   ProductRowDetails,
 } from '../../../core/services/category-cell-watcher.service';
+import { FinalPriceCalculatorService } from '../../../core/services/final-price-calculator.service';
+import { ImageCellRowHeightService } from '../../../core/services/image-cell-row-height.service';
 
 // Caps rendered model-number options so a large catalog never renders a huge
 // list at once; the project has no cdk-virtual-scroll-viewport installed.
@@ -36,13 +38,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
   isLoadingCategories = false;
   categoryLoadError = '';
 
-  // Keyed by worksheet row; holds the category chosen per row for later use
-  // (e.g. building an inquiry payload) without mixing up text and value.
-  private readonly categorySelections = new Map<number, CategoryOption>();
   private activeCellSubscription?: Subscription;
 
-  // Model-number search state for the active row's chosen category.
-  selectedCategoryForActiveRow: CategoryOption | null = null;
+  // Model-number search state for the active row's category. Read straight
+  // from the row's Category cell (see CategoryCellWatcherService) rather than
+  // kept in a map, so a row categorized earlier still resolves after the
+  // task pane reloads or the row is revisited later.
+  activeRowCategoryName: string | null = null;
   modelSearchTerm = '';
   modelNumberOptions: string[] = []; // filtered + capped, for rendering
   selectedModelNumber: string | null = null;
@@ -57,6 +59,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private readonly catalogService: CatalogService,
     private readonly categoryCellWatcher: CategoryCellWatcherService,
     private readonly tenantImageService: TenantImageService,
+    private readonly finalPriceCalculator: FinalPriceCalculatorService,
+    private readonly imageCellRowHeight: ImageCellRowHeightService,
     private readonly cdr: ChangeDetectorRef,
   ) {}
 
@@ -65,11 +69,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.activeCellSubscription = this.categoryCellWatcher.activeCell$.subscribe((active) =>
       this.onActiveCategoryCellChanged(active),
     );
+    this.finalPriceCalculator.start().catch((err) => console.error('Failed to watch final price cells:', err));
+    this.imageCellRowHeight.start().catch((err) => console.error('Failed to watch image cell row height:', err));
   }
 
   ngOnDestroy(): void {
     this.activeCellSubscription?.unsubscribe();
     this.categoryCellWatcher.stop().catch((err) => console.error('Failed to stop category cell watcher:', err));
+    this.finalPriceCalculator.stop().catch((err) => console.error('Failed to stop final price calculator:', err));
+    this.imageCellRowHeight.stop().catch((err) => console.error('Failed to stop image cell row height watcher:', err));
   }
 
   onCreateInquiry(): void {
@@ -84,7 +92,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const chosen = this.categoryOptions.find((option) => option.value === selectedValue);
     if (!chosen) return;
 
-    this.categorySelections.set(rowIndex, chosen);
     this.categoryCellWatcher
       .applyCategoryToCell(rowIndex, chosen.text)
       .catch((err) => console.error('Failed to write category to cell:', err));
@@ -126,8 +133,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
         .catch((err) => console.error('Failed to write model number to cell:', err));
     }
 
-    if (this.activeCategoryRow !== null && this.selectedCategoryForActiveRow) {
-      const [product] = this.catalogService.findByCategoryAndModel(this.selectedCategoryForActiveRow.value, modelNumber);
+    if (this.activeCategoryRow !== null && this.activeRowCategoryName) {
+      const [product] = this.catalogService.findByCategoryNameAndModel(this.activeRowCategoryName, modelNumber);
       if (product) {
         this.patchProductRow(this.activeCategoryRow, product);
       }
@@ -154,6 +161,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       : '';
 
     return {
+      productName: product.productTitle ?? '',
       size,
       description: product.description ?? product.productTitle ?? '',
       rate: product.salesPrice ?? '',
@@ -165,7 +173,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.activeColumn = active?.column ?? null;
     this.categoryOptions = [];
     this.categoryLoadError = '';
-    this.selectedCategoryForActiveRow = null;
+    this.activeRowCategoryName = null;
     this.resetModelSearch();
 
     if (active === null) {
@@ -174,9 +182,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
 
     if (active.column === 'modelNumber') {
-      this.selectedCategoryForActiveRow = this.categorySelections.get(active.rowIndex) ?? null;
-      if (this.selectedCategoryForActiveRow) {
-        this.loadModelNumbersForCategory(this.selectedCategoryForActiveRow.value);
+      this.activeRowCategoryName = active.categoryText ?? null;
+      if (this.activeRowCategoryName) {
+        this.loadModelNumbersForCategoryName(this.activeRowCategoryName);
       }
       if (active.existingValue) {
         this.selectedModelNumber = active.existingValue;
@@ -197,8 +205,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadModelNumbersForCategory(categoryId: string): void {
-    const products = this.catalogService.getByCategory(categoryId);
+  private loadModelNumbersForCategoryName(categoryName: string): void {
+    const products = this.catalogService.getByCategoryName(categoryName);
     this.categoryModelNumbers = Array.from(new Set(products.map((product) => product.modelNo))).sort();
     this.updateModelOptions();
   }

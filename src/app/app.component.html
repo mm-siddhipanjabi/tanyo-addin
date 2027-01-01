@@ -1,3 +1,5 @@
+<p-toast position="bottom-right" [life]="3000" [style]="{ width: '280px', right: '12px' }" />
+
 @if (!isAuthenticated) {
   <app-login (loginSuccess)="onLoginSuccess($event)" />
 } @else {

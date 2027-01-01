@@ -45,7 +45,7 @@
 
   @if (activeColumn === 'modelNumber') {
     <div class="model-picker">
-      @if (!selectedCategoryForActiveRow) {
+      @if (!activeRowCategoryName) {
         <p class="category-picker-status category-picker-status--error">
           Select a category for this row before picking a model number.
         </p>

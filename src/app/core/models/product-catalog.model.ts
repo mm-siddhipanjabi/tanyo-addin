@@ -14,4 +14,5 @@ export interface ProductCatalog {
   readonly height?: number;
   readonly depth?: number;
   readonly description?: string | null;
+  readonly subjectTypeId?: number;
 }

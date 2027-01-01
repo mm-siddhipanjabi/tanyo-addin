@@ -16,3 +16,19 @@ body {
   color: var(--tanyo-black);
   background: #fff;
 }
+
+/* PrimeNG hardcodes align-items: flex-start here (not a design token), which
+   only reads right with a multi-line summary + detail; with detail-only
+   messages it leaves the icon sitting above the vertical center of the text. */
+.p-toast-message-content {
+  align-items: center;
+}
+
+/* PrimeNG always renders .p-toast-summary, with no *ngIf, even when no
+   summary is passed to MessageService.add() — Angular's interpolation still
+   leaves a (zero-length) text node, so :empty never matches it. This app
+   never sets `summary` on a toast (see app.component.ts), so it's hidden
+   outright rather than detected per-message. */
+.p-toast-summary {
+  display: none;
+}
